@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKU Automation — business process automation, even where there is no API</title>
+<meta name="description" content="We design and build automation for clinics, logistics and construction companies. We work with closed corporate systems that have no API. Sensitive decisions always stay with you.">
+<meta property="og:title" content="AKU Automation — business process automation">
+<meta property="og:description" content="We remove the routine where money gets stuck. Even in systems with no API.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      ink:'#08090B', panel:'#101216', panel2:'#15181E', line:'#23272F',
+      red:'#DB2022', redsoft:'#FF4A4C', mute:'#868D99', green:'#34C77B', gold:'#E0A93B'
+    },
+    fontFamily: {
+      display:['Space Grotesk','sans-serif'], body:['Inter','sans-serif'], mono:['JetBrains Mono','monospace']
+    }
+  }}
+}
+</script>
+<style>
+  html { scroll-behavior:smooth; scroll-padding-top:80px; }
+  body { background:#08090B; color:#E8EAED; font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(1000px 600px at 15% -10%, rgba(219,32,34,.14), transparent 62%),
+      radial-gradient(800px 500px at 95% 8%, rgba(219,32,34,.05), transparent 60%);
+  }
+  .wrap { position:relative; z-index:1; }
+  .glass { background:rgba(8,9,11,.82); backdrop-filter:blur(16px); border-bottom:1px solid #23272F; }
+  .card { background:linear-gradient(180deg,rgba(21,24,30,.92),rgba(16,18,22,.92)); border:1px solid #23272F; border-radius:16px; transition:border-color .25s, transform .25s; }
+  .card-hov:hover { border-color:#3A3F48; transform:translateY(-3px); }
+  .eyebrow { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#868D99; }
+  .h-d { font-family:'Space Grotesk',sans-serif; font-weight:700; letter-spacing:-.025em; line-height:1.08; }
+  .chip { font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; padding:4px 10px; border-radius:999px; border:1px solid; display:inline-block; }
+  .btn-p { background:#DB2022; color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:600; border-radius:12px; transition:all .2s; display:inline-block; }
+  .btn-p:hover { background:#FF4A4C; transform:translateY(-2px); box-shadow:0 10px 30px -10px rgba(219,32,34,.6); }
+  .btn-s { border:1px solid #33383F; color:#E8EAED; font-family:'Space Grotesk',sans-serif; font-weight:500; border-radius:12px; transition:all .2s; display:inline-block; }
+  .btn-s:hover { border-color:#868D99; background:rgba(255,255,255,.03); }
+
+  .rv { opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  .rv.in { opacity:1; transform:none; }
+
+  .phone { border:1px solid #262B33; border-radius:26px; background:#0B0D11; box-shadow:0 40px 80px -30px rgba(0,0,0,.9); }
+  .bub { max-width:88%; flex-shrink:0; border-radius:14px; padding:10px 13px; font-size:13px; line-height:1.5; opacity:0; transform:translateY(10px) scale(.98); animation:pop .45s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes pop { to { opacity:1; transform:none; } }
+  .bub-in { background:#181C22; border:1px solid #262B33; border-bottom-left-radius:4px; }
+  .bub-out { background:#1F3D2E; border:1px solid #2A5540; border-bottom-right-radius:4px; margin-left:auto; }
+  .dots span { display:inline-block; width:5px; height:5px; border-radius:50%; background:#868D99; margin:0 1.5px; animation:blink 1.2s infinite; }
+  .dots span:nth-child(2){ animation-delay:.2s } .dots span:nth-child(3){ animation-delay:.4s }
+  @keyframes blink { 0%,60%,100%{opacity:.25} 30%{opacity:1} }
+
+  .pulse { position:relative; }
+  .pulse::after { content:''; position:absolute; inset:-4px; border-radius:50%; border:1px solid #34C77B; opacity:0; animation:ring 2.4s ease-out infinite; }
+  @keyframes ring { 0%{opacity:.8;transform:scale(.7)} 100%{opacity:0;transform:scale(1.5)} }
+
+  .marq { display:flex; gap:36px; animation:slide 34s linear infinite; white-space:nowrap; }
+  @keyframes slide { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  details > summary { list-style:none; cursor:pointer; }
+  details > summary::-webkit-details-marker { display:none; }
+  details[open] .chev { transform:rotate(45deg); }
+  .chev { transition:transform .25s; }
+
+  .lang a { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em; padding:3px 7px; border-radius:6px; color:#868D99; transition:all .2s; }
+  .lang a:hover { color:#fff; }
+  .lang a.on { background:#1A1D23; color:#fff; border:1px solid #33383F; }
+
+  ::-webkit-scrollbar { width:9px } ::-webkit-scrollbar-track { background:#08090B }
+  ::-webkit-scrollbar-thumb { background:#23272F; border-radius:9px }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} .rv{opacity:1;transform:none} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- NAV -->
+<header class="sticky top-0 z-50 glass">
+  <div class="max-w-[1180px] mx-auto px-5 h-[62px] flex items-center justify-between gap-4">
+    <a href="#top" class="flex items-center gap-2.5 shrink-0">
+      <span class="w-7 h-7 rounded-lg bg-red flex items-center justify-center font-display font-bold text-[12px]">A</span>
+      <span class="font-display font-bold text-[15px] tracking-tight">AKU<span class="text-red">·</span>AUTOMATION</span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-6 text-[13.5px] text-mute">
+      <a href="#case" class="hover:text-white transition">Case study</a>
+      <a href="#industries" class="hover:text-white transition">Industries</a>
+      <a href="#services" class="hover:text-white transition">What we do</a>
+      <a href="#control" class="hover:text-white transition">Your control</a>
+      <a href="#process" class="hover:text-white transition">How we work</a>
+      <a href="#faq" class="hover:text-white transition">FAQ</a>
+    </nav>
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="lang hidden sm:flex items-center gap-1">
+        <a href="https://akumedia.github.io/AKU-Automation/">RU</a>
+        <a href="#top" class="on">EN</a>
+      </div>
+      <a href="https://t.me/akuautomation_mgr" target="_blank" rel="noopener" class="btn-p text-[13px] px-4 py-2">Free review</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="top" class="max-w-[1180px] mx-auto px-5 pt-14 md:pt-20 pb-10">
+  <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-10 lg:gap-14 items-center">
+
+    <div>
+      <div class="rv chip border-line text-mute mb-6">business process automation</div>
+      <h1 class="rv h-d text-[36px] md:text-[52px] mb-6">
+        The routine where<br>your <span class="text-red">money</span> gets stuck.<br>We take it out.
+      </h1>
+      <p class="rv text-mute text-[15.5px] md:text-[16.5px] leading-relaxed max-w-[540px] mb-8">
+        Requests, approvals, documents, reports. We take one process that runs on people and memory
+        and turn it into a system that runs itself — while every decision that matters still stays with you.
+      </p>
+      <div class="rv flex flex-wrap gap-3 mb-8">
+        <a href="https://t.me/akuautomation_mgr" target="_blank" rel="noopener" class="btn-p text-[14.5px] px-6 py-3.5">Get a free 15-min review</a>
+        <a href="#case" class="btn-s text-[14.5px] px-6 py-3.5">See the case study</a>
+      </div>
+      <div class="rv flex items-center gap-3 text-[13px] text-mute">
+        <span class="w-2 h-2 rounded-full bg-green pulse inline-block"></span>
+        Currently running: a corporate deployment in Türkiye
+      </div>
+    </div>
+
+    <div class="rv">
+      <div class="phone p-4 md:p-5">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#1D2229]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-[#1F3D2E] border border-[#2A5540] flex items-center justify-center text-[11px]">✓</span>
+            <div class="leading-tight">
+              <div class="font-display font-semibold text-[13px]">Payment approvals</div>
+              <div class="text-[10.5px] text-mute font-mono">whatsapp · director</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-green">online</span>
+        </div>
+        <div id="chat" class="flex flex-col justify-end gap-2.5 h-[340px] md:h-[380px] overflow-hidden"></div>
+      </div>
+      <p class="text-center text-[12px] text-mute mt-3">A fragment of the live system from the case study below</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="border-y border-line py-4 overflow-hidden mt-4">
+  <div class="marq text-[13px] text-mute font-mono">
+    <span>Telegram bots</span><span class="text-red">/</span><span>WhatsApp</span><span class="text-red">/</span><span>n8n</span><span class="text-red">/</span><span>Node.js</span><span class="text-red">/</span><span>browser automation</span><span class="text-red">/</span><span>CRM and client databases</span><span class="text-red">/</span><span>invoices and documents</span><span class="text-red">/</span><span>Claude inside your process</span><span class="text-red">/</span><span>owner reports</span><span class="text-red">/</span>
+    <span>Telegram bots</span><span class="text-red">/</span><span>WhatsApp</span><span class="text-red">/</span><span>n8n</span><span class="text-red">/</span><span>Node.js</span><span class="text-red">/</span><span>browser automation</span><span class="text-red">/</span><span>CRM and client databases</span><span class="text-red">/</span><span>invoices and documents</span><span class="text-red">/</span><span>Claude inside your process</span><span class="text-red">/</span><span>owner reports</span><span class="text-red">/</span>
+  </div>
+</div>
+
+<!-- ============ CASE STUDY ============ -->
+<section id="case" class="max-w-[1180px] mx-auto px-5 pt-20 md:pt-28 pb-6">
+  <div class="rv eyebrow mb-3">case study</div>
+  <h2 class="rv h-d text-[28px] md:text-[40px] mb-4 max-w-[820px]">
+    Payment approvals that stopped waiting for the director
+  </h2>
+  <p class="rv text-mute text-[15.5px] leading-relaxed max-w-[680px] mb-8">
+    A manufacturing company in Türkiye. Corporate document workflow, roughly twenty payment
+    requests a day. The client asked us not to disclose the name.
+  </p>
+
+  <div class="rv flex flex-wrap gap-2 mb-8">
+    <span class="chip border-line text-mute">Türkiye</span>
+    <span class="chip border-line text-mute">manufacturing</span>
+    <span class="chip border-line text-mute">finance &amp; document workflow</span>
+    <span class="chip border-red text-redsoft">live project</span>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-3 mb-3">
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-3">the problem</div>
+      <p class="text-[14.5px] leading-relaxed text-[#C9CDD4]">
+        Every payment request travels a chain: accounting → finance → director. The last link is the
+        bottleneck. The director is constantly on the move, and the corporate system is heavy: access
+        through the internal network, dozens of fields, a Turkish interface. From a phone, it is
+        effectively unusable.
+      </p>
+      <p class="text-[14.5px] leading-relaxed text-[#C9CDD4] mt-3">
+        As a result, payments hang on a decision that takes ten seconds to make, and accounting chases
+        the director by phone every single day.
+      </p>
+    </div>
+    <div class="rv card card-hov p-6" style="border-color:#DB2022">
+      <div class="eyebrow mb-3">the constraint that shaped the solution</div>
+      <p class="text-[14.5px] leading-relaxed text-[#C9CDD4]">
+        The system has no public API for this task. Its built-in data exchange module is designed for
+        internal modules only and is not suitable for external integration. There was no standard path in.
+      </p>
+      <p class="text-[14.5px] leading-relaxed text-white mt-3 font-medium">
+        So we took a different one: the software operates inside the system exactly as an employee
+        would — opening sections, reading data, clicking buttons.
+      </p>
+      <p class="text-[13.5px] leading-relaxed text-mute mt-3">
+        That is why we sequenced the work by descending risk rather than by increasing difficulty.
+        The two most dangerous questions — can we read the requests at all, and can we submit decisions —
+        were answered in the first days, before a single line of business logic was written.
+      </p>
+    </div>
+  </div>
+
+  <div class="rv card p-6 md:p-8 mb-3">
+    <div class="eyebrow mb-6">what runs today</div>
+    <div class="grid md:grid-cols-2 gap-x-10 gap-y-5">
+      <div class="relative pl-11">
+        <span class="absolute left-0 top-0 w-[30px] h-[30px] rounded-lg bg-[#1A1D23] border border-line flex items-center justify-center font-mono text-[11px] text-red">01</span>
+        <div class="font-display font-semibold text-[15px] mb-1">Signs into the client's system on its own</div>
+        <p class="text-[13.5px] text-mute leading-relaxed">On schedule, with no human involved.</p>
+      </div>
+      <div class="relative pl-11">
+        <span class="absolute left-0 top-0 w-[30px] h-[30px] rounded-lg bg-[#1A1D23] border border-line flex items-center justify-center font-mono text-[11px] text-red">02</span>
+        <div class="font-display font-semibold text-[15px] mb-1">Collects requests awaiting approval</div>
+        <p class="text-[13.5px] text-mute leading-relaxed">Only the relevant stage, with counterparties and amounts.</p>
+      </div>
+      <div class="relative pl-11">
+        <span class="absolute left-0 top-0 w-[30px] h-[30px] rounded-lg bg-[#1A1D23] border border-line flex items-center justify-center font-mono text-[11px] text-red">03</span>
+        <div class="font-display font-semibold text-[15px] mb-1">Sends the director a table in WhatsApp</div>
+        <p class="text-[13.5px] text-mute leading-relaxed">Readable on a phone, with nothing to log into.</p>
+      </div>
+      <div class="relative pl-11">
+        <span class="absolute left-0 top-0 w-[30px] h-[30px] rounded-lg bg-[#1A1D23] border border-line flex items-center justify-center font-mono text-[11px] text-red">04</span>
+        <div class="font-display font-semibold text-[15px] mb-1">Understands a reply in plain words</div>
+        <p class="text-[13.5px] text-mute leading-relaxed">The director writes in Turkish or English, however he normally would.</p>
+      </div>
+      <div class="relative pl-11">
+        <span class="absolute left-0 top-0 w-[30px] h-[30px] rounded-lg bg-[#1A1D23] border border-line flex items-center justify-center font-mono text-[11px] text-red">05</span>
+        <div class="font-display font-semibold text-[15px] mb-1">Submits the decision back into the system</div>
+        <p class="text-[13.5px] text-mute leading-relaxed">Using the same buttons a person would click.</p>
+      </div>
+      <div class="relative pl-11">
+        <span class="absolute left-0 top-0 w-[30px] h-[30px] rounded-lg bg-[#1A1D23] border border-line flex items-center justify-center font-mono text-[11px] text-red">06</span>
+        <div class="font-display font-semibold text-[15px] mb-1">Reports back on the result</div>
+        <p class="text-[13.5px] text-mute leading-relaxed">What went through, what did not, and why.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-3 mb-3">
+    <div class="rv card card-hov p-6">
+      <div class="w-9 h-9 rounded-xl bg-[#2A1214] border border-[#4A1E20] flex items-center justify-center mb-4 text-[15px]">⚠</div>
+      <h3 class="font-display font-semibold text-[15.5px] mb-2">A safety catch on the money</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">
+        One word approves every pending payment. But before that, the system shows the totals per currency
+        and asks for a second confirmation using one specific word. Any other reply cancels the whole
+        operation — a casual "ok" in a chat never releases payments.
+      </p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <div class="w-9 h-9 rounded-xl bg-[#12211A] border border-[#1E4433] flex items-center justify-center mb-4 text-[15px]">?</div>
+      <h3 class="font-display font-semibold text-[15.5px] mb-2">It asks instead of guessing</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">
+        If a reply is ambiguous, the system asks for clarification rather than deciding on its own.
+        Where money is involved, "he probably meant yes" is not acceptable.
+      </p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <div class="w-9 h-9 rounded-xl bg-[#1A1D23] border border-line flex items-center justify-center mb-4 text-[15px]">🔒</div>
+      <h3 class="font-display font-semibold text-[15.5px] mb-2">Nobody else can drive it</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">
+        Commands are accepted only from the director's number. Anything else is rejected before the
+        system is touched at all, and logged.
+      </p>
+    </div>
+  </div>
+
+  <div class="rv card p-6 md:p-8 mb-3">
+    <div class="grid md:grid-cols-[.9fr_1.1fr] gap-8">
+      <div>
+        <div class="eyebrow mb-3">reliability</div>
+        <h3 class="h-d text-[21px] mb-3">A failure must never disappear quietly</h3>
+        <p class="text-[14px] text-mute leading-relaxed">
+          We tested the safeguards on deliberately broken scenarios, not on happy paths: we changed the
+          configuration so an action was guaranteed to fail, then checked whether the system behaved
+          correctly. Otherwise you are only assuming your protection works.
+        </p>
+      </div>
+      <div class="space-y-3">
+        <div class="flex gap-3 text-[13.5px] text-[#C9CDD4]"><span class="text-red font-mono text-[12px] mt-0.5">01</span><span>If a decision cannot be submitted, the system says so in plain language and does not move the queue forward. The request stays unprocessed instead of being lost.</span></div>
+        <div class="flex gap-3 text-[13.5px] text-[#C9CDD4]"><span class="text-red font-mono text-[12px] mt-0.5">02</span><span>Each request reaches the director exactly once — duplicates are impossible.</span></div>
+        <div class="flex gap-3 text-[13.5px] text-[#C9CDD4]"><span class="text-red font-mono text-[12px] mt-0.5">03</span><span>No reply within an hour triggers a reminder. A reply cancels it.</span></div>
+        <div class="flex gap-3 text-[13.5px] text-[#C9CDD4]"><span class="text-red font-mono text-[12px] mt-0.5">04</span><span>If data does not arrive on the first attempt, the system recovers itself and retries.</span></div>
+        <div class="flex gap-3 text-[13.5px] text-[#C9CDD4]"><span class="text-red font-mono text-[12px] mt-0.5">05</span><span>A full log: what was sent, what was decided, when, and whether it succeeded. The history is available for audit.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-3">
+    <div class="rv card p-6" style="border-color:#DB2022">
+      <div class="eyebrow mb-4">what changed for the client</div>
+      <div class="space-y-2.5 text-[14.5px] text-[#C9CDD4]">
+        <div class="flex gap-3"><span class="text-green">✓</span> Approving a payment takes the director one message instead of a session in the system</div>
+        <div class="flex gap-3"><span class="text-green">✓</span> Requests no longer hang: the reminder arrives by itself</div>
+        <div class="flex gap-3"><span class="text-green">✓</span> Accounting stopped chasing the director by hand</div>
+        <div class="flex gap-3"><span class="text-green">✓</span> A complete decision history for audit</div>
+      </div>
+    </div>
+    <div class="rv card p-6">
+      <div class="eyebrow mb-4">how the project was run</div>
+      <p class="text-[13.5px] text-mute leading-relaxed mb-4">
+        The client changed requirements along the way — that is normal, and we plan for it. The data
+        format was reworked twice, and the approval logic moved from one-by-one to batch after the
+        one-by-one flow was already built and working.
+      </p>
+      <p class="text-[13.5px] text-mute leading-relaxed">
+        The architecture absorbed that without a rewrite: modes switch by configuration and the previous
+        flow stayed functional. The client also receives a written progress report every Friday, so they
+        always know where the project stands.
+      </p>
+      <div class="mt-5 pt-4 border-t border-line">
+        <div class="eyebrow mb-2">stack</div>
+        <p class="text-[13px] text-[#C9CDD4] font-mono">Node.js · browser automation · WhatsApp · modular architecture</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv text-center mt-8">
+    <p class="text-mute text-[14px] mb-4">We will walk you through the system from the inside — before you commit to anything.</p>
+    <a href="https://t.me/akuautomation_mgr" target="_blank" rel="noopener" class="btn-p text-[14.5px] px-6 py-3.5">Ask for a walkthrough</a>
+  </div>
+</section>
+
+<!-- ============ INDUSTRIES ============ -->
+<section id="industries" class="max-w-[1180px] mx-auto px-5 pt-20 md:pt-28 pb-6">
+  <div class="rv eyebrow mb-3">who we work with</div>
+  <h2 class="rv h-d text-[28px] md:text-[40px] mb-4 max-w-[780px]">Three industries where routine costs the most</h2>
+  <p class="rv text-mute text-[15.5px] leading-relaxed max-w-[660px] mb-9">
+    We automate processes in any business, from retail to manufacturing. In these three industries
+    we know the workflows by heart and understand exactly what an hour lost is worth.
+  </p>
+
+  <div class="grid md:grid-cols-3 gap-3">
+
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-4">medical clinics</div>
+      <h3 class="h-d text-[19px] mb-3">The patient who did not wait for an answer</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed mb-5">
+        Booking works by phone or by "leave your number and we will call back". In the evening and on
+        weekends the patient simply goes where they can book right away. And the ones who came a year
+        ago never return, because nobody remembers them.
+      </p>
+      <div class="space-y-2 text-[13px] text-[#C9CDD4]">
+        <div class="flex gap-2.5"><span class="text-red">→</span> Self-booking around the clock</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> Reminders and visit confirmation</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> Bringing back patients who stopped coming</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> An assistant that answers on services, prices and doctors</div>
+      </div>
+    </div>
+
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-4">logistics &amp; freight</div>
+      <h3 class="h-d text-[19px] mb-3">The quote that wins is the first one, not the best one</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed mb-5">
+        Rate requests arrive by email, from the website and through messengers. While your manager digs
+        the route, weight and dimensions out of a conversation, the customer already has a quote from
+        a competitor.
+      </p>
+      <div class="space-y-2 text-[13px] text-[#C9CDD4]">
+        <div class="flex gap-2.5"><span class="text-red">→</span> Every request in a single queue</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> Route, cargo and dimensions extracted automatically</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> A draft quote based on your own rates</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> Shipping documents parsed and cross-checked</div>
+      </div>
+    </div>
+
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-4">construction</div>
+      <h3 class="h-d text-[19px] mb-3">Everything runs on the owner and his memory</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed mb-5">
+        Tasks are handed out by voice, site statuses live in someone's head, documents and approvals get
+        sorted by hand in the evening. Any time the owner is away, the process stops.
+      </p>
+      <div class="space-y-2 text-[13px] text-[#C9CDD4]">
+        <div class="flex gap-2.5"><span class="text-red">→</span> Requests and estimates without manual re-entry</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> Approvals in one message from a phone</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> Site statuses in a single summary</div>
+        <div class="flex gap-2.5"><span class="text-red">→</span> Documents generated from deal data</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section id="services" class="max-w-[1180px] mx-auto px-5 pt-20 md:pt-28 pb-6">
+  <div class="rv eyebrow mb-3">what we do</div>
+  <h2 class="rv h-d text-[28px] md:text-[40px] mb-4 max-w-[840px]">
+    We don't "implement AI". We fix the places where you already lose money.
+  </h2>
+  <p class="rv text-mute text-[15.5px] leading-relaxed max-w-[660px] mb-9">
+    There is no need to rebuild the company. We take one repeating process that is currently chaos and
+    bring it to the point where it runs itself — with anything important still going through you.
+  </p>
+
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-3">inbound</div>
+      <h3 class="font-display font-semibold text-[16px] mb-2">Requests and enquiries</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">Every channel into one queue: contact, source and intent captured automatically, the customer gets a first reply within minutes, your manager gets a ready record.</p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-3">approvals</div>
+      <h3 class="font-display font-semibold text-[16px] mb-2">Management decisions from a phone</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">Payments, discounts, contracts, time off. The system brings everything awaiting a decision into a messenger and writes the answer back into your software.</p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-3">documents</div>
+      <h3 class="font-display font-semibold text-[16px] mb-2">Invoices, acts and files</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">Generated from deal data, filed into the right folders, checked for discrepancies. Order instead of a folder called "New folder (7)".</p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-3">revenue</div>
+      <h3 class="font-display font-semibold text-[16px] mb-2">Repeat sales and win-backs</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">The system finds customers who went quiet, chases unpaid invoices and drafts a personal message for each one. Your team only confirms the send.</p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <div class="eyebrow mb-3">visibility</div>
+      <h3 class="font-display font-semibold text-[16px] mb-2">The owner's daily summary</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">A short report in your messenger: what came in, what is overdue, what was paid, and where your decision is needed today. The whole picture in forty seconds.</p>
+    </div>
+    <div class="rv card card-hov p-6" style="border-color:#DB2022">
+      <div class="eyebrow mb-3">hard cases</div>
+      <h3 class="font-display font-semibold text-[16px] mb-2">Systems with no API</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">You have a closed corporate application everyone says nothing can connect to? That is exactly what we have already done — the system works inside it the way an employee does.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTROL ============ -->
+<section id="control" class="max-w-[1180px] mx-auto px-5 pt-20 md:pt-28 pb-6">
+  <div class="grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <div class="rv eyebrow mb-3">your control</div>
+      <h2 class="rv h-d text-[28px] md:text-[38px] mb-5">Automation is not losing control. It is getting it back.</h2>
+      <p class="rv text-mute text-[15px] leading-relaxed mb-7">
+        The real fear is "the system will do something behind my back". So we design it the other way
+        around: the routine runs on its own, while anything sensitive — money, prices, promises to
+        customers — passes through your confirmation.
+      </p>
+      <div class="space-y-4">
+        <div class="rv flex gap-4">
+          <span class="font-mono text-[12px] text-red mt-1">01</span>
+          <div><b class="font-display font-semibold text-[15px]">Confirmation points.</b>
+          <span class="text-[14px] text-mute"> The system prepares the decision but never executes the important part alone.</span></div>
+        </div>
+        <div class="rv flex gap-4">
+          <span class="font-mono text-[12px] text-red mt-1">02</span>
+          <div><b class="font-display font-semibold text-[15px]">Logic in plain language.</b>
+          <span class="text-[14px] text-mute"> How the process works is written so your team understands it, not only a developer.</span></div>
+        </div>
+        <div class="rv flex gap-4">
+          <span class="font-mono text-[12px] text-red mt-1">03</span>
+          <div><b class="font-display font-semibold text-[15px]">Handover, not dependency.</b>
+          <span class="text-[14px] text-mute"> Documentation and a "what to do if" guide. The system stays yours.</span></div>
+        </div>
+        <div class="rv flex gap-4">
+          <span class="font-mono text-[12px] text-red mt-1">04</span>
+          <div><b class="font-display font-semibold text-[15px]">AI only where it earns its place.</b>
+          <span class="text-[14px] text-mute"> If a simple integration solves it, we do not complicate it for the sake of fashion.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rv card p-5 md:p-6">
+      <div class="flex items-center justify-between mb-5 pb-4 border-b border-line">
+        <div class="eyebrow">control channel</div>
+        <span class="text-[10.5px] font-mono text-green flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green inline-block"></span>09:00</span>
+      </div>
+      <div class="grid grid-cols-4 gap-2 mb-5">
+        <div class="text-center"><div class="h-d text-[22px]">12</div><div class="text-[10.5px] text-mute mt-1">requests</div></div>
+        <div class="text-center"><div class="h-d text-[22px] text-green">12</div><div class="text-[10.5px] text-mute mt-1">answered</div></div>
+        <div class="text-center"><div class="h-d text-[22px]">5</div><div class="text-[10.5px] text-mute mt-1">payments</div></div>
+        <div class="text-center"><div class="h-d text-[22px] text-red">2</div><div class="text-[10.5px] text-mute mt-1">overdue</div></div>
+      </div>
+      <div class="border border-[#4A1E20] bg-[#1A0F11] rounded-xl p-4 mb-3">
+        <div class="eyebrow mb-2" style="color:#FF4A4C">your decision needed</div>
+        <p class="text-[13.5px] mb-3">A customer is asking for a 10-day payment extension. Approve?</p>
+        <div class="flex gap-2">
+          <span class="btn-p text-[12px] px-4 py-1.5">Yes</span>
+          <span class="btn-s text-[12px] px-4 py-1.5">No</span>
+          <span class="btn-s text-[12px] px-4 py-1.5">My terms</span>
+        </div>
+      </div>
+      <div class="border border-line rounded-xl p-4">
+        <div class="eyebrow mb-2">done automatically</div>
+        <p class="text-[13px] text-mute">Invoice generated and sent · payment reminder scheduled for Friday · report updated</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section id="process" class="max-w-[1180px] mx-auto px-5 pt-20 md:pt-28 pb-6">
+  <div class="rv eyebrow mb-3">how we work</div>
+  <h2 class="rv h-d text-[28px] md:text-[40px] mb-9 max-w-[760px]">First the review. Then the plan. Then the money.</h2>
+
+  <div class="grid md:grid-cols-3 gap-3">
+    <div class="rv card card-hov p-6">
+      <span class="font-mono text-[12px] text-red">01</span>
+      <h3 class="h-d text-[19px] mt-3 mb-3">A free 15-minute review</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">You show us one process that annoys you. We find where it loses requests, time or control. No obligations and no forty-slide deck.</p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <span class="font-mono text-[12px] text-red">02</span>
+      <h3 class="h-d text-[19px] mt-3 mb-3">The plan and the proposal</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">Exactly what we build, which tools we connect, where AI helps, where the decision stays human, how long it takes and when it pays for itself.</p>
+    </div>
+    <div class="rv card card-hov p-6">
+      <span class="font-mono text-[12px] text-red">03</span>
+      <h3 class="h-d text-[19px] mt-3 mb-3">Build and handover</h3>
+      <p class="text-[13.5px] text-mute leading-relaxed">We build it, test on real data, report progress once a week, document everything and hand the controls to you.</p>
+    </div>
+  </div>
+
+  <div class="rv card p-6 mt-3">
+    <div class="grid md:grid-cols-3 gap-6">
+      <div>
+        <div class="eyebrow mb-2">format 01</div>
+        <div class="font-display font-semibold text-[15px] mb-1.5">Process map</div>
+        <p class="text-[13px] text-mute leading-relaxed">There is plenty of routine but it is unclear where to start. We find the spot where automation returns money fastest.</p>
+      </div>
+      <div>
+        <div class="eyebrow mb-2">format 02 · most common</div>
+        <div class="font-display font-semibold text-[15px] mb-1.5">One process, end to end</div>
+        <p class="text-[13px] text-mute leading-relaxed">We take a single process and bring it to a working system, tested on your real data.</p>
+      </div>
+      <div>
+        <div class="eyebrow mb-2">format 03</div>
+        <div class="font-display font-semibold text-[15px] mb-1.5">A connected system</div>
+        <p class="text-[13px] text-mute leading-relaxed">Several processes wired together, plus the owner's control channel and ongoing development after launch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="max-w-[860px] mx-auto px-5 pt-20 md:pt-28 pb-6">
+  <div class="rv eyebrow mb-3">faq</div>
+  <h2 class="rv h-d text-[28px] md:text-[40px] mb-9">What people usually ask</h2>
+
+  <div class="space-y-2">
+    <details class="rv card p-5">
+      <summary class="flex items-center justify-between gap-4"><span class="font-display font-semibold text-[15.5px]">Our corporate system is closed — nothing can be connected to it</span><span class="chev text-red text-[18px] shrink-0">+</span></summary>
+      <p class="mt-3 text-[14px] text-mute leading-relaxed">That is the most common situation and it is exactly our strength. When there is no open API, the system can operate inside your software the way an employee does: opening sections, reading data and clicking buttons. The case study above was built that way.</p>
+    </details>
+    <details class="rv card p-5">
+      <summary class="flex items-center justify-between gap-4"><span class="font-display font-semibold text-[15.5px]">Can we start with one small process?</span><span class="chev text-red text-[18px] shrink-0">+</span></summary>
+      <p class="mt-3 text-[14px] text-mute leading-relaxed">That is the right way to start. We take a process where the losses are already visible and bring it to a working state. You see the result in weeks, not months.</p>
+    </details>
+    <details class="rv card p-5">
+      <summary class="flex items-center justify-between gap-4"><span class="font-display font-semibold text-[15.5px]">Everything we have is in spreadsheets and chats. Is that a problem?</span><span class="chev text-red text-[18px] shrink-0">+</span></summary>
+      <p class="mt-3 text-[14px] text-mute leading-relaxed">No, that is normal for most companies. We build on what you already use: messengers, spreadsheets, email, your website, your accounting software. We will not force you onto a "proper" platform.</p>
+    </details>
+    <details class="rv card p-5">
+      <summary class="flex items-center justify-between gap-4"><span class="font-display font-semibold text-[15.5px]">What if the system makes a mistake and processes something it shouldn't?</span><span class="chev text-red text-[18px] shrink-0">+</span></summary>
+      <p class="mt-3 text-[14px] text-mute leading-relaxed">Sensitive actions are never executed without human confirmation, and anything involving money gets a separate safety catch with a second confirmation. When a reply is ambiguous the system asks instead of guessing. If an action fails, it reports the failure and stops rather than losing the task silently.</p>
+    </details>
+    <details class="rv card p-5">
+      <summary class="flex items-center justify-between gap-4"><span class="font-display font-semibold text-[15.5px]">Who owns and runs the system after launch?</span><span class="chev text-red text-[18px] shrink-0">+</span></summary>
+      <p class="mt-3 text-[14px] text-mute leading-relaxed">You and your team. You get documentation, readable logic and rules for making changes. Support afterwards is available, but the system is not locked to us.</p>
+    </details>
+    <details class="rv card p-5">
+      <summary class="flex items-center justify-between gap-4"><span class="font-display font-semibold text-[15.5px]">What do you need from us to start?</span><span class="chev text-red text-[18px] shrink-0">+</span></summary>
+      <p class="mt-3 text-[14px] text-mute leading-relaxed">Describe the pain in your own words: where the manual work is, what gets copied by hand, where requests get lost, which tools you use. We will pull out the rest during the 15-minute review.</p>
+    </details>
+    <details class="rv card p-5">
+      <summary class="flex items-center justify-between gap-4"><span class="font-display font-semibold text-[15.5px]">Do you work with companies abroad?</span><span class="chev text-red text-[18px] shrink-0">+</span></summary>
+      <p class="mt-3 text-[14px] text-mute leading-relaxed">Yes. We work remotely, and our current deployment is with a company in Türkiye. A system interface in any language is not an obstacle — the case study above runs against a Turkish one.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="max-w-[1180px] mx-auto px-5 pt-20 md:pt-28 pb-10">
+  <div class="rv card p-8 md:p-14 text-center relative overflow-hidden" style="border-color:#DB2022">
+    <div class="eyebrow mb-4">the first step is free</div>
+    <h2 class="h-d text-[28px] md:text-[42px] mb-5 max-w-[760px] mx-auto">Show us one process that drives you crazy.</h2>
+    <p class="text-mute text-[15px] leading-relaxed max-w-[580px] mx-auto mb-8">
+      In fifteen minutes we will find where it loses requests and money, and tell you honestly
+      whether it is worth automating yet.
+    </p>
+    <a href="https://t.me/akuautomation_mgr" target="_blank" rel="noopener" class="btn-p text-[15px] px-8 py-4">Message us on Telegram</a>
+    <p class="text-[12.5px] text-mute mt-5 font-mono">@akuautomation_mgr · we reply within one business day</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t border-line mt-10">
+  <div class="max-w-[1180px] mx-auto px-5 py-12">
+    <div class="grid md:grid-cols-2 gap-8 mb-10">
+      <a href="https://akumedia.github.io/AKU-Media/" target="_blank" rel="noopener" class="card card-hov p-5 block">
+        <div class="eyebrow mb-2">AKU ecosystem</div>
+        <div class="font-display font-semibold text-[15px] mb-1">AKU Media — content and traffic</div>
+        <p class="text-[13px] text-mute">Automation brings order. Media brings customers.</p>
+      </a>
+      <a href="https://akumedia.github.io/AKU-Jobs-Hub-Website/" target="_blank" rel="noopener" class="card card-hov p-5 block">
+        <div class="eyebrow mb-2">AKU ecosystem</div>
+        <div class="font-display font-semibold text-[15px] mb-1">AKU Jobs Hub — people</div>
+        <p class="text-[13px] text-mute">For the work that should not be automated.</p>
+      </a>
+    </div>
+    <div class="flex flex-wrap items-end justify-between gap-4 pt-8 border-t border-line">
+      <div>
+        <div class="font-display font-bold text-[15px]">AKU<span class="text-red">·</span>AUTOMATION</div>
+        <div class="text-mute text-[12.5px] mt-1">Process automation that keeps the owner in control</div>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://akumedia.github.io/AKU-Automation/" class="text-[13px] text-mute hover:text-white transition font-mono">Русская версия</a>
+        <a href="https://t.me/akuautomation_mgr" target="_blank" rel="noopener" class="text-[13px] text-mute hover:text-white transition font-mono">→ @akuautomation_mgr</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+/* ---------- reveal on scroll ---------- */
+var io = new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if (e.isIntersecting) {
+      var el = e.target;
+      setTimeout(function(){ el.classList.add('in'); }, parseInt(el.dataset.d || 0));
+      io.unobserve(el);
+    }
+  });
+}, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.rv').forEach(function(el){
+  var parent = el.parentElement;
+  var sibs = Array.prototype.filter.call(parent.children, function(c){ return c.classList.contains('rv'); });
+  el.dataset.d = Math.min(sibs.indexOf(el), 5) * 70;
+  io.observe(el);
+});
+
+/* ---------- live approval demo ---------- */
+var chat = document.getElementById('chat');
+var SCRIPT_MSGS = [
+  { side:'in', delay:600, html:
+    '<div class="font-mono text-[10.5px] text-mute mb-2">08:30 · awaiting approval</div>'+
+    '<table class="w-full text-[11.5px] font-mono"><tr class="text-mute"><td class="pb-1">no.</td><td class="pb-1">counterparty</td><td class="pb-1 text-right">amount</td></tr>'+
+    '<tr><td class="py-0.5">2418</td><td>Metal Tedarik</td><td class="text-right">₺ 184,200</td></tr>'+
+    '<tr><td class="py-0.5">2419</td><td>Lojistik A.Ş.</td><td class="text-right">₺ 46,800</td></tr>'+
+    '<tr><td class="py-0.5">2420</td><td>Ambalaj San.</td><td class="text-right">₺ 12,350</td></tr>'+
+    '<tr><td class="py-0.5">2421</td><td>Enerji Ltd.</td><td class="text-right">$ 7,400</td></tr></table>'+
+    '<div class="text-[11.5px] text-mute mt-2 pt-2 border-t border-[#262B33]">Reply with one word to approve all. For exceptions, quote the number.</div>' },
+  { side:'out', delay:2600, html:'onayla' },
+  { side:'in', delay:1500, html:
+    '<div class="text-[11px] font-mono mb-2" style="color:#E0A93B">⚠ confirmation required</div>'+
+    'About to release: <b>4 payments</b><br>'+
+    '<span class="font-mono text-[12px]">₺ 243,350 · $ 7,400</span><br>'+
+    '<span class="text-mute text-[12px]">Send <b class="text-white">ONAYLA</b> to confirm. Any other reply cancels.</span>' },
+  { side:'out', delay:2600, html:'ONAYLA' },
+  { side:'in', delay:1800, html:
+    '<span class="text-green">✓</span> 4 of 4 approved<br>'+
+    '<span class="text-mute text-[12px]">Decisions submitted in the system. Logged at 08:34.</span>' }
+];
+
+function typing(){
+  var d = document.createElement('div');
+  d.className = 'bub bub-in dots';
+  d.innerHTML = '<span></span><span></span><span></span>';
+  chat.appendChild(d);
+  return d;
+}
+function runChat(){
+  chat.innerHTML = '';
+  var t = 0;
+  SCRIPT_MSGS.forEach(function(m){
+    t += m.delay;
+    setTimeout(function(){
+      if (m.side === 'in') {
+        var tp = typing();
+        setTimeout(function(){
+          tp.remove();
+          var b = document.createElement('div');
+          b.className = 'bub bub-in';
+          b.innerHTML = m.html;
+          chat.appendChild(b);
+        }, 750);
+      } else {
+        var b = document.createElement('div');
+        b.className = 'bub bub-out font-mono';
+        b.innerHTML = m.html;
+        chat.appendChild(b);
+      }
+    }, t);
+  });
+  setTimeout(runChat, t + 6500);
+}
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) { runChat(); }
+else {
+  SCRIPT_MSGS.forEach(function(m){
+    var b = document.createElement('div');
+    b.className = 'bub bub-' + (m.side === 'in' ? 'in' : 'out');
+    b.style.opacity = 1; b.style.transform = 'none'; b.style.animation = 'none';
+    if (m.side === 'out') b.style.marginLeft = 'auto';
+    b.innerHTML = m.html; chat.appendChild(b);
+  });
+}
+</script>
+</body>
+</html>
